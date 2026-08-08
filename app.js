@@ -51,11 +51,26 @@
   }
 
   async function loadContent(){
+    // Show cached content instantly, then refresh from Netlify in the background.
     try{
-      const r=await fetch('/api/content',{cache:'no-store'}); const data=await r.json();
-      if(r.ok&&data.content) applyContent(data.content); else applyContent(FALLBACK_CONTENT);
+      const cached=JSON.parse(localStorage.getItem('pokerContentCache')||'null');
+      if(cached) applyContent(cached); else applyContent(FALLBACK_CONTENT);
     }catch(_){ applyContent(FALLBACK_CONTENT); }
     renderAllContent();
+
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),6500);
+    try{
+      const r=await fetch('/api/content',{cache:'no-store',signal:controller.signal});
+      const data=await r.json().catch(()=>({}));
+      if(r.ok&&data.content){
+        applyContent(data.content);
+        localStorage.setItem('pokerContentCache',JSON.stringify(data.content));
+        renderAllContent();
+      }
+    }catch(e){
+      if(e?.name!=='AbortError') console.warn('Content refresh:',e);
+    }finally{clearTimeout(timer);}
   }
 
   async function authenticate(){
@@ -66,8 +81,13 @@
     try{
       const r=await fetch('/api/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData}),cache:'no-store'});
       const data=await r.json().catch(()=>({}));
-      if(r.ok && data.user){state.user=data.user;state.verified=true;state.isAdmin=!!data.isAdmin;}
-      else state.authError=`Сервер авторизации не отвечает: ${data.error||('HTTP '+r.status)}`;
+      if(r.ok && data.user){
+        state.user=data.user;state.verified=true;state.isAdmin=!!data.isAdmin;
+        if(data.warning==='missing_admin_id') state.authError='В новом Netlify-проекте не создан ADMIN_CHAT_ID.';
+      } else {
+        const map={missing_bot_token:'В новом Netlify-проекте не создан TELEGRAM_BOT_TOKEN.',missing_admin_id:'В новом Netlify-проекте не создан ADMIN_CHAT_ID.',bad_hash:'Токен бота не совпадает с ботом, который открыл Mini App.',stale_auth_date:'Закрой Mini App и открой его заново.'};
+        state.authError=map[data.error]||`Ошибка авторизации: ${data.error||('HTTP '+r.status)}`;
+      }
     }catch(e){ state.authError='Функция /api/auth не развернута. Нужен Git-деплой Netlify.'; }
     applyUser();
   }
@@ -207,7 +227,7 @@
   function renderAdminEditorFromDraft(){const d=state.adminDraft;const savedContent=content;content=d;applyContent(d);renderAdminEditor();state.adminDraft=d;content=savedContent;applyContent(savedContent);}
   async function saveAdminContent(){
     if(!tg?.initData){showToast('Открой админ‑панель внутри Telegram.');return;}const draft=collectAdminDraft();$('#adminSave').disabled=true;$('#adminSave').textContent='Сохраняю…';
-    try{const r=await fetch('/api/content',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,content:draft})});const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.detail||data.error||'save_failed');applyContent(data.content);renderAllContent();renderAdminEditor();notify('success');showToast('Изменения сохранены и уже видны игрокам.');}
+    try{const r=await fetch('/api/content',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,content:draft})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok){const map={missing_bot_token:'Нет TELEGRAM_BOT_TOKEN в этом Netlify-проекте',missing_admin_id:'Нет ADMIN_CHAT_ID в этом Netlify-проекте',admin_only:'Telegram ID не совпадает с ADMIN_CHAT_ID',bad_hash:'Токен относится к другому боту',blob_write_failed:'Netlify Blobs не дал записать данные'};throw new Error(map[data.error]||data.detail||data.error||('HTTP '+r.status));}applyContent(data.content);localStorage.setItem('pokerContentCache',JSON.stringify(data.content));renderAllContent();renderAdminEditor();notify('success');showToast('Сохранено ✓ Изменения отправлены в Poker Lounge.');}
     catch(e){console.error(e);notify('error');const msg=String(e?.message||'ошибка сервера');showToast('Не сохранилось: '+msg);checkAdminStorage();}
     finally{$('#adminSave').disabled=false;$('#adminSave').textContent='Сохранить изменения';}
   }
@@ -253,6 +273,55 @@
     try{const r=await fetch('/api/health?initData='+encodeURIComponent(tg.initData),{cache:'no-store'});const data=await r.json();if(r.ok&&data.ok){$('#adminLastUpdated').dataset.storage='ok';return true;}console.warn('Storage health:',data);return false;}catch(e){console.warn('Storage health:',e);return false;}
   }
 
+  function initRunnerChip(){
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const chip=document.createElement('button');
+    chip.className='runner-chip';
+    chip.type='button';
+    chip.setAttribute('aria-label','Поймай фишку Poker Lounge');
+    chip.innerHTML='<span class="runner-chip-face">PL</span><i class="runner-leg l1"></i><i class="runner-leg l2"></i>';
+    document.body.appendChild(chip);
+
+    const bubble=document.createElement('div');
+    bubble.className='runner-bubble';
+    bubble.textContent='Приходи в Poker Lounge ♠️';
+    document.body.appendChild(bubble);
+
+    let moveTimer=null,respawnTimer=null,visible=false;
+    const rand=(a,b)=>a+Math.random()*(b-a);
+    const safeMove=()=>{
+      if(!visible)return;
+      const pad=18,nav=110;
+      const x=rand(pad,Math.max(pad,innerWidth-82));
+      const y=rand(100,Math.max(140,innerHeight-nav-82));
+      chip.style.transform=`translate3d(${x}px,${y}px,0) rotate(${rand(-22,22)}deg)`;
+    };
+    const scheduleMove=()=>{clearInterval(moveTimer);moveTimer=setInterval(safeMove,1150);};
+    const spawn=()=>{
+      if(document.hidden)return;
+      visible=true;chip.classList.add('show');bubble.classList.remove('show');safeMove();scheduleMove();
+      setTimeout(()=>{if(visible)safeMove();},120);
+    };
+    const hideAndRespawn=()=>{
+      visible=false;chip.classList.remove('show');clearInterval(moveTimer);clearTimeout(respawnTimer);
+      respawnTimer=setTimeout(spawn,rand(28000,52000));
+    };
+    chip.addEventListener('click',()=>{
+      if(!visible)return;
+      haptic('heavy');
+      const r=chip.getBoundingClientRect();
+      bubble.style.left=Math.min(innerWidth-220,Math.max(12,r.left-58))+'px';
+      bubble.style.top=Math.max(84,r.top-58)+'px';
+      bubble.classList.add('show');
+      chip.classList.add('caught');
+      window.pokerFxBurst?.();
+      showToast('Поймала! Фишка зовёт тебя в Poker Lounge ✨');
+      setTimeout(()=>{chip.classList.remove('caught');bubble.classList.remove('show');hideAndRespawn();},1800);
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(moveTimer);}else if(visible){safeMove();scheduleMove();}});
+    setTimeout(spawn,4200);
+  }
+
   function bind(){
     document.addEventListener('click',e=>{
       const goBtn=e.target.closest('[data-go]');if(goBtn){go(goBtn.dataset.go);return;}
@@ -270,6 +339,7 @@
     $('#adminAddTournament').addEventListener('click',addAdminTournament);$('#adminAddNews').addEventListener('click',addAdminNews);$('#adminSave').addEventListener('click',saveAdminContent);$('#adminRefreshBookings').addEventListener('click',loadAdminBookings);
   }
 
-  async function init(){initCasinoFx();initTelegram();bind();applyContent(FALLBACK_CONTENT);renderAllContent();renderRewards();newLevel();await Promise.all([loadContent(),authenticate(),loadState()]);newLevel();}
+  async function init(){initCasinoFx();
+    initRunnerChip();initTelegram();bind();applyContent(FALLBACK_CONTENT);renderAllContent();renderRewards();newLevel();await Promise.all([loadContent(),authenticate(),loadState()]);newLevel();}
   init();
 })();

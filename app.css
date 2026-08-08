@@ -61,3 +61,55 @@ main{padding:0 16px calc(92px + var(--safe-bottom))}.screen{display:none;animati
 .featured-card,.tournament-card,.profile-actions,.metric{position:relative;isolation:isolate}
 .featured-card:before,.tournament-card:before{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 20%,rgba(240,211,154,.07) 48%,transparent 72%);transform:translateX(-120%);animation:goldSweep 8s ease-in-out infinite;z-index:0}
 @keyframes goldSweep{0%,72%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+
+/* ===== Lighter warm Poker Lounge v5 ===== */
+:root{
+  --bg:#17130f;
+  --surface:#211b17;
+  --surface-2:#2a221c;
+  --surface-3:#342a22;
+  --text:#fff8ed;
+  --muted:#c8b9a7;
+  --line:rgba(255,244,224,.12);
+  --line-strong:rgba(255,238,205,.22);
+  --gold:#d8aa62;
+  --gold-2:#f4d79c;
+  --gold-dark:#9e7138;
+}
+html,body{background:var(--bg)}
+body{background:
+  radial-gradient(circle at 90% 0%,rgba(244,215,156,.16),transparent 30%),
+  radial-gradient(circle at 8% 35%,rgba(125,47,54,.12),transparent 34%),
+  linear-gradient(180deg,#1b1612 0%,#15120f 46%,#1b1512 100%)}
+.topbar{background:rgba(28,23,19,.88);border-bottom-color:rgba(244,215,156,.12)}
+.featured-card,.tournament-card,.quick-card,.news-card,.club-note,.metric,.profile-card,.profile-actions,.game-progress-block,.admin-edit-card,.admin-section,.admin-booking{
+  background:linear-gradient(145deg,rgba(53,43,35,.92),rgba(31,26,22,.94));
+  border-color:rgba(244,215,156,.14);
+  box-shadow:0 18px 46px rgba(31,18,10,.18),inset 0 1px 0 rgba(255,248,235,.045)
+}
+.btn.ghost,.support-quick button,.admin-booking-actions button{background:#2a221d}
+.progress-track{background:#3a3028}
+.hero:before{background:radial-gradient(circle at 82% 18%,rgba(244,215,156,.19),transparent 30%),radial-gradient(circle at 12% 82%,rgba(132,49,56,.10),transparent 36%),linear-gradient(135deg,rgba(255,248,235,.055),rgba(255,255,255,0))}
+.casino-fx{opacity:.82}
+.smoke-layer{opacity:.58;filter:blur(22px)}
+.smoke-layer i{background:radial-gradient(ellipse at center,rgba(238,218,189,.16),rgba(153,126,96,.07) 42%,transparent 72%)}
+.bottom-nav{background:rgba(27,22,18,.94)!important;border-top-color:rgba(244,215,156,.13)!important}
+.toast{background:#2a231d;border-color:rgba(244,215,156,.36);color:#fff8ed}
+
+/* Catch-the-running-chip Easter egg */
+.runner-chip{
+  position:fixed;left:0;top:0;z-index:115;width:62px;height:62px;border-radius:50%;padding:0;
+  opacity:0;pointer-events:none;transition:transform 1.05s cubic-bezier(.2,.8,.2,1),opacity .28s ease,filter .2s ease;
+  background:radial-gradient(circle at 34% 28%,#f9e6b5 0 8%,#b53d48 9% 23%,#6f232c 24% 40%,#191511 41% 57%,#d7a75d 58% 68%,#7c2a34 69% 84%,#231813 85%);
+  border:2px solid #edcb84;box-shadow:0 14px 30px rgba(43,20,13,.34),0 0 0 4px rgba(244,215,156,.08),inset 0 0 0 4px rgba(255,246,222,.12)
+}
+.runner-chip.show{opacity:1;pointer-events:auto}
+.runner-chip.caught{filter:brightness(1.38) drop-shadow(0 0 16px rgba(244,215,156,.7));box-shadow:0 14px 34px rgba(43,20,13,.34),0 0 0 10px rgba(244,215,156,.16),inset 0 0 0 4px rgba(255,246,222,.18)}
+.runner-chip-face{position:absolute;inset:10px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:17px;color:#f7d993;border:1px solid rgba(247,217,147,.6);background:radial-gradient(circle,#2c211a,#17110e)}
+.runner-leg{position:absolute;bottom:-10px;width:5px;height:16px;border-radius:5px;background:#17110e;transform-origin:top;animation:runnerLeg .32s ease-in-out infinite alternate}
+.runner-leg.l1{left:17px;transform:rotate(28deg)}.runner-leg.l2{right:17px;transform:rotate(-28deg);animation-delay:-.16s}
+@keyframes runnerLeg{to{transform:rotate(-34deg) translateY(2px)}}
+.runner-bubble{position:fixed;z-index:116;max-width:210px;padding:10px 13px;border-radius:15px;background:#fff4df;color:#2a1a13;border:1px solid rgba(158,113,56,.35);box-shadow:0 12px 30px rgba(35,20,12,.24);font-weight:800;font-size:11px;line-height:1.3;opacity:0;transform:translateY(8px) scale(.95);pointer-events:none;transition:.2s ease}
+.runner-bubble.show{opacity:1;transform:none}
+.runner-bubble:after{content:"";position:absolute;left:82px;bottom:-7px;width:14px;height:14px;background:#fff4df;border-right:1px solid rgba(158,113,56,.35);border-bottom:1px solid rgba(158,113,56,.35);transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){.runner-chip,.runner-bubble{display:none!important}}
