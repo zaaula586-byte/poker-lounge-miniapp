@@ -1,0 +1,8 @@
+{
+  "name": "poker-lounge-telegram-miniapp",
+  "private": true,
+  "version": "3.0.0",
+  "dependencies": {
+    "@netlify/blobs": "10.7.10"
+  }
+}
