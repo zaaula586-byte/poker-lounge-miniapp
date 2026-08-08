@@ -1,23 +1,12 @@
-import { validateInitData, isAdminUser, setupStatus } from './_telegram.mjs';
-
-const json = (body,status=200) => Response.json(body,{status,headers:{'cache-control':'no-store'}});
+import { validateInitData, isAdminUser } from './_telegram.mjs';
 
 export default async (req) => {
-  if (req.method !== 'POST') return json({ok:false,error:'method_not_allowed'},405);
-  let body={};
+  if (req.method !== 'POST') return Response.json({ ok:false, error:'method_not_allowed' }, { status:405 });
+  let body = {};
   try { body = await req.json(); } catch (_) {}
-
-  const setup = setupStatus();
-  if (!setup.hasBotToken) return json({ok:false,error:'missing_bot_token',setup},503);
-  if (!setup.hasAdminId) {
-    const check = validateInitData(body.initData,process.env.TELEGRAM_BOT_TOKEN);
-    if (!check.ok) return json({ok:false,error:check.error,setup},401);
-    return json({ok:true,user:check.user,isAdmin:false,setup,warning:'missing_admin_id'});
-  }
-
-  const check = validateInitData(body.initData,process.env.TELEGRAM_BOT_TOKEN);
-  if (!check.ok) return json({ok:false,error:check.error,setup},401);
-  return json({ok:true,user:check.user,isAdmin:isAdminUser(check.user),setup});
+  const check = validateInitData(body.initData, process.env.TELEGRAM_BOT_TOKEN);
+  if (!check.ok) return Response.json({ ok:false, error:check.error }, { status:401 });
+  return Response.json({ ok:true, user:check.user, isAdmin:isAdminUser(check.user) }, { headers:{'cache-control':'no-store'} });
 };
 
 export const config = { path:'/api/auth' };

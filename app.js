@@ -85,7 +85,7 @@
         state.user=data.user;state.verified=true;state.isAdmin=!!data.isAdmin;
         if(data.warning==='missing_admin_id') state.authError='В новом Netlify-проекте не создан ADMIN_CHAT_ID.';
       } else {
-        const map={missing_bot_token:'В новом Netlify-проекте не создан TELEGRAM_BOT_TOKEN.',missing_admin_id:'В новом Netlify-проекте не создан ADMIN_CHAT_ID.',bad_hash:'Токен бота не совпадает с ботом, который открыл Mini App.',stale_auth_date:'Закрой Mini App и открой его заново.'};
+        const map={missing_bot_token:'В этом Netlify-проекте нет TELEGRAM_BOT_TOKEN.',missing_init_data:'Открой Mini App именно из Telegram-бота.',missing_admin_id:'В этом Netlify-проекте нет ADMIN_CHAT_ID.',bad_hash:'Токен бота не совпадает с ботом, который открыл Mini App.',stale_auth_date:'Закрой Mini App и открой его заново.'};
         state.authError=map[data.error]||`Ошибка авторизации: ${data.error||('HTTP '+r.status)}`;
       }
     }catch(e){ state.authError='Функция /api/auth не развернута. Нужен Git-деплой Netlify.'; }
@@ -227,7 +227,7 @@
   function renderAdminEditorFromDraft(){const d=state.adminDraft;const savedContent=content;content=d;applyContent(d);renderAdminEditor();state.adminDraft=d;content=savedContent;applyContent(savedContent);}
   async function saveAdminContent(){
     if(!tg?.initData){showToast('Открой админ‑панель внутри Telegram.');return;}const draft=collectAdminDraft();$('#adminSave').disabled=true;$('#adminSave').textContent='Сохраняю…';
-    try{const r=await fetch('/api/content',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,content:draft})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok){const map={missing_bot_token:'Нет TELEGRAM_BOT_TOKEN в этом Netlify-проекте',missing_admin_id:'Нет ADMIN_CHAT_ID в этом Netlify-проекте',admin_only:'Telegram ID не совпадает с ADMIN_CHAT_ID',bad_hash:'Токен относится к другому боту',blob_write_failed:'Netlify Blobs не дал записать данные'};throw new Error(map[data.error]||data.detail||data.error||('HTTP '+r.status));}applyContent(data.content);localStorage.setItem('pokerContentCache',JSON.stringify(data.content));renderAllContent();renderAdminEditor();notify('success');showToast('Сохранено ✓ Изменения отправлены в Poker Lounge.');}
+    try{const r=await fetch('/api/content',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initData:tg.initData,content:draft})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.ok){const map={missing_bot_token:'Нет TELEGRAM_BOT_TOKEN в этом Netlify-проекте',missing_init_data:'Открой админку из Telegram-бота',missing_admin_id:'Нет ADMIN_CHAT_ID в этом Netlify-проекте',admin_only:'Telegram ID не совпадает с ADMIN_CHAT_ID',bad_hash:'Токен относится к другому боту',blob_write_failed:'Netlify Blobs не дал записать данные'};throw new Error(map[data.error]||data.detail||data.error||('HTTP '+r.status));}applyContent(data.content);localStorage.setItem('pokerContentCache',JSON.stringify(data.content));renderAllContent();renderAdminEditor();notify('success');showToast('Сохранено ✓ Изменения отправлены в Poker Lounge.');}
     catch(e){console.error(e);notify('error');const msg=String(e?.message||'ошибка сервера');showToast('Не сохранилось: '+msg);checkAdminStorage();}
     finally{$('#adminSave').disabled=false;$('#adminSave').textContent='Сохранить изменения';}
   }
@@ -269,8 +269,8 @@
   }
 
   async function checkAdminStorage(){
-    if(!state.isAdmin||!tg?.initData)return;
-    try{const r=await fetch('/api/health?initData='+encodeURIComponent(tg.initData),{cache:'no-store'});const data=await r.json();if(r.ok&&data.ok){$('#adminLastUpdated').dataset.storage='ok';return true;}console.warn('Storage health:',data);return false;}catch(e){console.warn('Storage health:',e);return false;}
+    if(!state.isAdmin)return false;
+    try{const r=await fetch('/api/health',{cache:'no-store'});const data=await r.json();if(r.ok&&data.ok&&data.functions&&data.hasBotToken&&data.hasAdminId){$('#adminLastUpdated').dataset.storage='ok';return true;}console.warn('Storage health:',data);return false;}catch(e){console.warn('Storage health:',e);return false;}
   }
 
   function initRunnerChip(){

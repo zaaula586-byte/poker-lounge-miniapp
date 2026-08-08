@@ -1,32 +1,25 @@
-# Poker Lounge Mini App — Final 5
+# Poker Lounge Mini App — FINAL 6
 
-## Важно
-Этот проект нужно держать в GitHub и подключить к Netlify через **Import from Git**. Drag-and-drop подходит для статических файлов, но здесь используются Netlify Functions и Blobs.
+Исправлено после FINAL 5:
+- В ZIP реально включена папка `netlify/functions`.
+- `/api/health` теперь публичный и мгновенный: не требует Telegram initData.
+- Проверка показывает `functions`, `hasBotToken`, `hasAdminId`.
+- Авторизация различает отсутствие токена и отсутствие Telegram initData.
+- `content` больше не делает сильное повторное чтение после записи.
+- Для Blobs добавлены короткие таймауты, чтобы запрос не зависал и не превращался в 499.
+- После успешной записи сервер сразу возвращает сохранённый контент.
+- Сохранён светлый тёплый визуал, дым, карты, падающие фишки и бегающая фишка «Приходи в Poker Lounge ♠️».
 
-## В новом Netlify-проекте ОБЯЗАТЕЛЬНО создать две переменные
-Project configuration → Environment variables:
-
-- `TELEGRAM_BOT_TOKEN` — токен именно того бота, из которого открывается Mini App.
-- `ADMIN_CHAT_ID` — Telegram ID администратора, только цифры.
-
-После создания переменных: Deploys → Trigger deploy → Deploy site.
-
-## Проверка
-Открой в браузере:
+## Проверка после GitHub -> Netlify deploy
+Открой в обычном браузере:
 `https://ТВОЙ-САЙТ.netlify.app/api/health`
 
-Должно вернуть JSON, где:
-- `"functions": true`
-- `"hasBotToken": true`
-- `"hasAdminId": true`
+Правильный ответ:
+```json
+{"ok":true,"functions":true,"hasBotToken":true,"hasAdminId":true}
+```
 
-Если одна из переменных false, код не нужно переделывать — переменной нет именно в ЭТОМ Netlify-проекте.
+Если `hasBotToken:false` — добавь `TELEGRAM_BOT_TOKEN` в Environment variables.
+Если `hasAdminId:false` — добавь `ADMIN_CHAT_ID` в Environment variables.
 
-## Что изменено в Final 5
-- Убраны сильные (медленные) чтения Blobs из публичной загрузки.
-- После сохранения нет повторного чтения Blobs, из-за которого запрос мог зависать.
-- Контент кэшируется локально и показывается мгновенно.
-- Ошибки авторизации теперь говорят конкретно, какой параметр отсутствует.
-- Более светлая тёплая палитра Poker Lounge.
-- Дым, карты и фишки сохранены.
-- Добавлена бегающая фишка: поймай её, и она скажет «Приходи в Poker Lounge ♠️», после чего исчезнет и позже появится снова.
+После изменения Environment variables сделай новый deploy.
