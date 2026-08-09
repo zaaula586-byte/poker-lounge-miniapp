@@ -1,222 +1,227 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
-  <meta name="theme-color" content="#090A0C" />
-  <title>Poker Lounge</title>
-  <script src="https://telegram.org/js/telegram-web-app.js?63"></script>
-  <link rel="stylesheet" href="./app.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171a1d">
+  <title>Poker Lounge Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{
+      --bg:#171a1d;--bg2:#111315;--card:#202428;--card2:#252a2f;--line:rgba(255,255,255,.09);
+      --text:#f4efe7;--muted:#969ca2;--gold:#d9b77b;--gold2:#f0d3a0;--ok:#8fc3a2;--bad:#df8b83;
+    }
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{padding-bottom:88px}.app{width:min(560px,100%);margin:auto;min-height:100vh;padding:16px;background:radial-gradient(circle at 50% -8%,rgba(217,183,123,.11),transparent 30%)}
+    .screen{display:none}.screen.active{display:block}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:58px;height:58px;border-radius:50%;object-fit:cover;border:1px solid rgba(217,183,123,.45)}
+    .brand b{font-family:Georgia,serif;font-size:18px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em;margin-top:3px}
+    .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#30353a;border:1px solid var(--line);display:grid;place-items:center}
+    .hello{font-family:Georgia,serif;font-size:28px;margin:18px 0 4px}.muted{color:var(--muted)}.section{font-size:11px;color:var(--muted);letter-spacing:.11em;text-transform:uppercase;margin:22px 2px 9px}
+    .card{background:linear-gradient(155deg,rgba(255,255,255,.035),rgba(255,255,255,.012)),var(--card);border:1px solid var(--line);border-radius:19px;padding:16px;margin:9px 0}
+    .ranknum{font-family:Georgia,serif;font-size:40px;color:var(--gold2);margin:8px 0 2px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;padding:14px 7px}.stat b{display:block;color:var(--gold2);font-family:Georgia,serif;font-size:23px}.stat span{font-size:9px;color:var(--muted);text-transform:uppercase}
+    .btn{width:100%;border:0;border-radius:13px;min-height:45px;padding:0 14px;background:linear-gradient(135deg,var(--gold2),#b78a4e);color:#20170e;font-weight:700;margin-top:12px}.btn.secondary{background:#2a2f34;color:var(--text);border:1px solid var(--line)}.btn.bad{background:rgba(223,139,131,.1);color:#f2aaa3;border:1px solid rgba(223,139,131,.25)}
+    .row{display:flex;justify-content:space-between;gap:12px;align-items:center}.time{color:var(--gold2);font-size:19px}.tag{display:inline-block;border:1px solid rgba(217,183,123,.28);color:var(--gold2);border-radius:999px;padding:4px 8px;font-size:10px;margin:7px 5px 0 0}
+    .status{padding:10px 12px;border-radius:12px;margin-top:10px;font-size:12px;border:1px solid var(--line)}.pending{color:#e5bc78;background:rgba(217,183,123,.06)}.approved{color:var(--ok);background:rgba(143,195,162,.07)}.rejected,.cancelled{color:#e6a29c;background:rgba(223,139,131,.06)}
+    .segment{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;background:#121518;border:1px solid var(--line);border-radius:13px;margin-bottom:13px}.segment button{border:0;background:transparent;color:var(--muted);min-height:38px;border-radius:10px}.segment button.active{background:#2b2e2e;color:var(--gold2)}
+    .rating-row{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center}.me{box-shadow:inset 0 0 0 1px rgba(217,183,123,.38)}
+    .notice small{color:var(--muted)}.admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .empty{text-align:center;color:var(--muted);padding:28px 16px}.error{color:#efaaa5;line-height:1.45}
+    .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 7px calc(7px + env(safe-area-inset-bottom));background:rgba(20,23,26,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+    .bottom button{border:0;background:transparent;color:#8e9499;padding:7px 2px;font-size:10px}.bottom button b{display:block;font-size:20px;font-weight:400;margin-bottom:2px}.bottom button.active{color:var(--gold2)}
+    h1{font-family:Georgia,serif;font-weight:500;font-size:27px;margin:8px 0 16px}h2{font-family:Georgia,serif;font-weight:500}
+  </style>
 </head>
 <body>
-  <canvas class="casino-fx" id="casinoFx" aria-hidden="true"></canvas>
-  <div class="smoke-layer" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="app-shell">
-    <header class="topbar">
-      <button class="brand" data-go="home" aria-label="Poker Lounge — на главную">
-        <span class="brand-mark">ПЛ</span>
-        <span class="brand-copy"><b>POKER LOUNGE</b><small>private club</small></span>
-      </button>
-      <button class="avatar-button" data-go="profile" aria-label="Профиль">
-        <img id="topAvatar" alt="" hidden />
-        <span id="topInitials">PL</span>
-      </button>
-    </header>
+<div class="app">
+  <section class="screen active" id="home">
+    <div class="top">
+      <div class="brand"><img src="logo.jpeg" class="logo" alt="Poker Lounge"><div><b>POKER LOUNGE</b><small>TELEGRAM MINI APP</small></div></div>
+      <div class="avatar" id="homeAvatar">♠</div>
+    </div>
+    <div class="hello" id="hello">Добро пожаловать</div>
+    <div class="muted" id="homeSub">Загружаем профиль клуба…</div>
 
-    <main id="appMain">
-      <section class="screen active" data-screen="home">
-        <div class="hero">
-          <div class="eyebrow" id="homeEyebrow">PRIVATE MEMBERS CLUB</div>
-          <h1><span id="heroLine1">Игра</span><br><em id="heroLine2">на уровне.</em></h1>
-          <p id="helloText" class="lead">Турниры, рейтинг и твой прогресс — теперь прямо в Telegram.</p>
-          <div class="hero-actions">
-            <button class="btn primary" data-go="tournaments">Выбрать турнир</button>
-            <button class="btn ghost" data-go="game">Играть Match‑3</button>
-          </div>
-        </div>
+    <div class="section">Ваш рейтинг месяца</div>
+    <div class="card">
+      <div class="muted">ТЕКУЩАЯ ПОЗИЦИЯ</div>
+      <div class="ranknum" id="homePlace">—</div>
+      <div id="homePoints" class="muted">Пока нет очков</div>
+    </div>
 
-        <article class="featured-card" id="featuredTournament"></article>
+    <div class="section">Ближайший турнир</div>
+    <div id="nextTournament"><div class="card empty">Загружаем расписание…</div></div>
 
-        <div class="quick-grid">
-          <button class="quick-card" data-go="rating"><span>★</span><b>Рейтинг</b><small>текущий месяц</small></button>
-          <button class="quick-card" data-go="game"><span>♠</span><b>Match‑3</b><small id="homeLevel">уровень 1</small></button>
-          <button class="quick-card" data-action="support"><span>?</span><b>Помощь</b><small>Poker Lounge</small></button>
-        </div>
-
-        <div class="section-title">
-          <div><small>ATMOSPHERE</small><h2>Пространство клуба</h2></div>
-        </div>
-        <div class="atmosphere-strip">
-          <article class="atmo atmo-1"><span>Главный зал</span></article>
-          <article class="atmo atmo-2"><span>Lounge-зона</span></article>
-          <article class="atmo atmo-3"><span>Финальный стол</span></article>
-          <article class="atmo atmo-4"><span>Ночные турниры</span></article>
-        </div>
-
-        <div class="section-title compact"><div><small>НОВОСТИ</small><h2>Сейчас в Poker Lounge</h2></div></div>
-        <div class="news-list" id="newsList"></div>
-
-        <div class="club-note">
-          <span class="club-note-num">18+</span>
-          <div><b>Poker Lounge</b><p>Расписание, записи и результаты — без лишних переходов из Telegram.</p></div>
-        </div>
-      </section>
-
-      <section class="screen" data-screen="tournaments">
-        <div class="page-head">
-          <div><div class="eyebrow">РАСПИСАНИЕ</div><h2>Турниры</h2></div>
-          <span class="live-pill"><i></i> актуально</span>
-        </div>
-        <div class="chips" id="tournamentFilters"></div>
-        <div class="cards-stack" id="tournamentList"></div>
-      </section>
-
-      <section class="screen" data-screen="rating">
-        <div class="page-head">
-          <div><div class="eyebrow">LEADERBOARD</div><h2>Рейтинг</h2></div>
-        </div>
-        <div class="rating-tabs" id="ratingTabs">
-          <button class="chip active" data-period="month">Месяц</button>
-          <button class="chip" data-period="season">Сезон</button>
-          <button class="chip" data-period="all">Все время</button>
-        </div>
-        <label class="search-wrap"><span>⌕</span><input id="ratingSearch" placeholder="Найти игрока" autocomplete="off" /></label>
-        <div class="podium" id="podium"></div>
-        <div class="rating-list" id="ratingList"></div>
-      </section>
-
-      <section class="screen" data-screen="game">
-        <div class="page-head game-head">
-          <div><div class="eyebrow">POKER MATCH‑3</div><h2>Уровень <span id="levelNumber">1</span></h2></div>
-          <button class="icon-btn" id="gameHelp" aria-label="Правила игры">?</button>
-        </div>
-
-        <div class="game-progress-block">
-          <div class="game-progress-copy"><span>Прогресс</span><b id="levelProgressText">1 / 200</b></div>
-          <div class="progress-track"><span id="levelProgressBar"></span></div>
-          <div class="reward-line"><span>Твоя скидка</span><b id="discountText">0%</b></div>
-        </div>
-
-        <div class="game-hud">
-          <div><small>СЧЁТ</small><b id="scoreValue">0</b></div>
-          <div><small>ЦЕЛЬ</small><b id="targetValue">800</b></div>
-          <div><small>ХОДЫ</small><b id="movesValue">24</b></div>
-        </div>
-
-        <div class="game-board-wrap">
-          <div id="gameBoard" class="game-board" aria-label="Игровое поле Match-3"></div>
-        </div>
-        <p class="game-tip" id="gameTip">Нажми на фишку, затем на соседнюю — собери 3 или больше.</p>
-        <button class="btn ghost wide" id="restartLevel">Начать уровень заново</button>
-
-        <div class="section-title compact"><div><small>НАГРАДЫ</small><h2>За уровни</h2></div></div>
-        <div class="rewards-grid" id="rewardsGrid"></div>
-      </section>
-
-      <section class="screen" data-screen="profile">
-        <div class="profile-card">
-          <div class="profile-avatar"><img id="profileAvatar" alt="" hidden><span id="profileInitials">PL</span></div>
-          <div class="profile-copy"><small>TELEGRAM PROFILE</small><h2 id="profileName">Игрок Poker Lounge</h2><p id="profileUsername">Открыто вне Telegram</p><p class="telegram-id-line">ID: <span id="profileTelegramId">—</span></p></div>
-        </div>
-
-        <div class="profile-stats">
-          <div class="metric"><small>Место</small><b id="profileRank">—</b><span>в рейтинге</span></div>
-          <div class="metric"><small>Уровень</small><b id="profileLevel">1</b><span>из 200</span></div>
-          <div class="metric"><small>Скидка</small><b id="profileDiscount">0%</b><span>открыто</span></div>
-        </div>
-
-        <div class="section-title compact"><div><small>МОИ ЗАПИСИ</small><h2>Турниры</h2></div></div>
-        <div id="myBookings" class="cards-stack"></div>
-
-        <div class="profile-actions">
-          <button class="settings-row admin-access" id="adminAccessRow" data-go="admin" hidden><span>Админ‑панель</span><b>›</b></button>
-          <button class="settings-row" data-action="support"><span>Помощь Poker Lounge</span><b>›</b></button>
-          <button class="settings-row" data-go="game"><span>Награды Match‑3</span><b>›</b></button>
-          <button class="settings-row" data-action="about"><span>О клубе</span><b>›</b></button>
-        </div>
-      </section>
-
-      <section class="screen" data-screen="admin">
-        <div class="page-head admin-page-head">
-          <div><div class="eyebrow">УПРАВЛЕНИЕ</div><h2>Админ‑панель</h2></div>
-          <button class="btn ghost mini-btn" data-go="profile">Назад</button>
-        </div>
-
-        <div class="admin-locked" id="adminLocked">
-          <b>Доступ закрыт</b>
-          <p>Для безопасной админки открой Mini App через Telegram и добавь свой Telegram ID в переменную <code>ADMIN_CHAT_ID</code> или <code>ADMIN_TELEGRAM_ID</code> в Netlify.</p>
-        </div>
-
-        <div id="adminPanel" hidden>
-          <div class="admin-status"><span class="live-pill"><i></i> изменения сохраняются онлайн</span><small id="adminLastUpdated"></small></div>
-
-          <section class="admin-section">
-            <div class="admin-section-head"><div><small>ГЛАВНАЯ</small><h3>Первый экран</h3></div></div>
-            <div class="admin-grid" id="adminHomeEditor"></div>
-          </section>
-
-          <section class="admin-section">
-            <div class="admin-section-head"><div><small>РАСПИСАНИЕ</small><h3>Турниры</h3></div><button class="btn ghost mini-btn" id="adminAddTournament">+ Добавить</button></div>
-            <div class="admin-editor-stack" id="adminTournamentEditor"></div>
-          </section>
-
-          <section class="admin-section">
-            <div class="admin-section-head"><div><small>LEADERBOARD</small><h3>Рейтинг</h3></div></div>
-            <p class="admin-hint">Один игрок на строку: <b>Имя — очки</b></p>
-            <textarea class="admin-big-textarea" id="adminRatingText" placeholder="Мага МММ — 5055"></textarea>
-          </section>
-
-          <section class="admin-section">
-            <div class="admin-section-head"><div><small>КОНТЕНТ</small><h3>Новости</h3></div><button class="btn ghost mini-btn" id="adminAddNews">+ Добавить</button></div>
-            <div class="admin-editor-stack" id="adminNewsEditor"></div>
-          </section>
-
-          <section class="admin-section">
-            <div class="admin-section-head"><div><small>ЗАПИСИ</small><h3>Заявки игроков</h3></div><button class="btn ghost mini-btn" id="adminRefreshBookings">Обновить</button></div>
-            <div class="admin-editor-stack" id="adminBookingsList"><div class="empty-state">Открой админ‑панель, чтобы загрузить заявки.</div></div>
-          </section>
-
-          <div class="admin-save-bar"><button class="btn primary wide" id="adminSave">Сохранить изменения</button></div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Навигация">
-      <button class="nav-item active" data-go="home"><span>⌂</span><small>Главная</small></button>
-      <button class="nav-item" data-go="tournaments"><span>♠</span><small>Турниры</small></button>
-      <button class="nav-item" data-go="rating"><span>★</span><small>Рейтинг</small></button>
-      <button class="nav-item" data-go="game"><span>◆</span><small>Игра</small></button>
-      <button class="nav-item" data-go="profile"><span>●</span><small>Профиль</small></button>
-    </nav>
-  </div>
-
-  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
-  <section class="bottom-sheet" id="bookingSheet" aria-modal="true" role="dialog" hidden>
-    <div class="sheet-handle"></div>
-    <div class="sheet-head"><div><small>ЗАПИСЬ НА ТУРНИР</small><h3 id="bookingTitle">Турнир</h3></div><button class="close-btn" data-close-sheet>×</button></div>
-    <div class="booking-summary" id="bookingSummary"></div>
-    <label>Имя<input id="bookingName" autocomplete="name" /></label>
-    <label>Телефон<input id="bookingPhone" inputmode="tel" autocomplete="tel" placeholder="+7 999 000-00-00" /></label>
-    <label>Опыт<select id="bookingExperience"><option>Новичок</option><option selected>Играю иногда</option><option>Опытный игрок</option></select></label>
-    <button class="btn primary wide" id="confirmBooking">Подтвердить запись</button>
-    <p class="form-note">Администратор сможет подтвердить запись сообщением в Telegram.</p>
+    <div class="section">Мои показатели</div>
+    <div class="grid3">
+      <div class="card stat"><b id="monthPlace">—</b><span>месяц</span></div>
+      <div class="card stat"><b id="seasonPlace">—</b><span>сезон</span></div>
+      <div class="card stat"><b id="allPlace">—</b><span>всё время</span></div>
+    </div>
   </section>
 
-  <section class="bottom-sheet" id="infoSheet" aria-modal="true" role="dialog" hidden>
-    <div class="sheet-handle"></div>
-    <div class="sheet-head"><div><small id="infoEyebrow">POKER LOUNGE</small><h3 id="infoTitle">Информация</h3></div><button class="close-btn" data-close-sheet>×</button></div>
-    <div id="infoContent" class="info-content"></div>
+  <section class="screen" id="tournaments">
+    <h1>Турниры</h1>
+    <div id="tournamentsList"></div>
   </section>
 
-  <section class="bottom-sheet support-sheet" id="supportSheet" aria-modal="true" role="dialog" hidden>
-    <div class="sheet-handle"></div>
-    <div class="sheet-head"><div><small>ПОМОЩНИК</small><h3>Poker Lounge</h3></div><button class="close-btn" data-close-sheet>×</button></div>
-    <div class="support-messages" id="supportMessages"><div class="message bot">Привет! Помогу с турнирами, записью, рейтингом и Match‑3.</div></div>
-    <div class="support-quick"><button data-quick="Как записаться?">Как записаться?</button><button data-quick="Какой турнир сегодня?">Сегодня</button><button data-quick="Как работает рейтинг?">Рейтинг</button></div>
-    <div class="support-input-row"><input id="supportInput" placeholder="Напиши вопрос" autocomplete="off"><button id="supportSend" aria-label="Отправить">↑</button></div>
+  <section class="screen" id="rating">
+    <h1>Рейтинг</h1>
+    <div class="segment">
+      <button class="active" data-period="month">Месяц</button>
+      <button data-period="season">Сезон</button>
+      <button data-period="all">Всё время</button>
+    </div>
+    <div id="ratingList"></div>
   </section>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js"></script>
+  <section class="screen" id="profile">
+    <h1>Профиль</h1>
+    <div class="card" id="profileCard">Загрузка…</div>
+    <div class="section">Мои заявки</div>
+    <div id="myApps"></div>
+    <div class="section" id="adminTitle" style="display:none">Админ-панель</div>
+    <div id="adminArea"></div>
+  </section>
+</div>
+
+<nav class="bottom">
+  <button class="active" data-screen="home"><b>⌂</b>Главная</button>
+  <button data-screen="tournaments"><b>♠</b>Турниры</button>
+  <button data-screen="rating"><b>▥</b>Рейтинг</button>
+  <button data-screen="profile"><b>♙</b>Профиль</button>
+</nav>
+
+<script>
+const TG = window.Telegram?.WebApp;
+try { TG?.ready(); TG?.expand(); TG?.setHeaderColor?.('#171a1d'); TG?.setBackgroundColor?.('#171a1d'); } catch(e){}
+const tg = TG?.initDataUnsafe?.user || null;
+const BASE='https://fcdzztjemqhzezmarrss.supabase.co';
+const KEY='sb_publishable_OqbmbJ7G1By_aSFjDIPI_A_LoJ0jphk';
+let player=null, applications=[], tournaments=[], ratings={month:[],season:[],all:[]};
+
+async function rest(path, options={}){
+  const r=await fetch(BASE+'/rest/v1/'+path,{...options,headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',...(options.headers||{})}});
+  const txt=await r.text(); let data=txt?JSON.parse(txt):null;
+  if(!r.ok) throw new Error(data?.message||data?.hint||data?.error||'Ошибка Supabase');
+  return data;
+}
+async function rpc(name,payload){
+  return rest('rpc/'+name,{method:'POST',body:JSON.stringify(payload)});
+}
+function nameOf(p){return [p.first_name,p.last_name].filter(Boolean).join(' ')||'Игрок'}
+function statusLabel(s){return({pending:'Ожидает подтверждения',approved:'Подтверждена',rejected:'Отклонена',cancelled:'Отменена'})[s]||s}
+function fmtDate(v){return new Date(v).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
+function go(id){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.querySelectorAll('.bottom button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));
+  scrollTo(0,0);
+}
+document.querySelectorAll('.bottom button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.screen)));
+
+async function initPlayer(){
+  if(!tg?.id) throw new Error('Открой Mini App через кнопку бота в Telegram.');
+  const p=await rpc('miniapp_upsert_player',{
+    p_telegram_id:tg.id,p_username:tg.username||null,p_first_name:tg.first_name||'Игрок',
+    p_last_name:tg.last_name||null,p_avatar_url:tg.photo_url||null
+  });
+  player=Array.isArray(p)?p[0]:p;
+  document.getElementById('hello').textContent='Привет, '+player.first_name+'!';
+  document.getElementById('homeSub').textContent='Добро пожаловать в Poker Lounge';
+  const av=document.getElementById('homeAvatar');
+  av.innerHTML=player.avatar_url?'<img src="'+player.avatar_url+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':player.first_name.slice(0,1);
+  document.getElementById('profileCard').innerHTML='<div class="row"><div><h2 style="margin:0">'+nameOf(player)+'</h2><div class="muted">@'+(player.username||'без username')+'</div></div><span class="tag">'+(player.role==='admin'?'Администратор':'Игрок')+'</span></div><div class="muted" style="margin-top:12px">Telegram ID: '+player.telegram_id+'</div>';
+}
+async function loadApplications(){
+  applications=await rpc('miniapp_my_applications',{p_telegram_id:tg.id})||[];
+  renderApplications();
+}
+async function loadTournaments(){
+  tournaments=await rest('tournaments?select=*&status=neq.cancelled&order=starts_at.asc');
+  renderTournaments();
+}
+async function loadRatings(){
+  const [m,s,a]=await Promise.all([
+    rest('rating_month?select=*&order=points.desc'),
+    rest('rating_season?select=*&order=points.desc'),
+    rest('rating_all_time?select=*&order=points.desc')
+  ]);
+  ratings={month:m||[],season:s||[],all:a||[]};
+  renderRating('month'); renderPlaces();
+}
+function place(period){
+  if(!player)return {place:'—',points:0};
+  const arr=ratings[period]||[], i=arr.findIndex(x=>x.player_id===player.id);
+  return i<0?{place:'—',points:0}:{place:String(i+1),points:Number(arr[i].points||0)};
+}
+function renderPlaces(){
+  const m=place('month'),s=place('season'),a=place('all');
+  document.getElementById('homePlace').textContent=m.place==='—'?'—':m.place+' место';
+  document.getElementById('homePoints').textContent=m.points?m.points.toLocaleString('ru-RU')+' очков':'Пока нет очков';
+  document.getElementById('monthPlace').textContent=m.place;document.getElementById('seasonPlace').textContent=s.place;document.getElementById('allPlace').textContent=a.place;
+}
+function appFor(tid){return applications.find(a=>a.tournament_id===tid&&a.status!=='cancelled')}
+async function applyTournament(id){
+  await rpc('miniapp_apply',{p_telegram_id:tg.id,p_tournament_id:id});
+  await loadApplications();
+  renderTournaments();
+}
+async function cancelApplication(id){
+  await rpc('miniapp_cancel',{p_telegram_id:tg.id,p_application_id:id});
+  await loadApplications();
+  renderTournaments();
+}
+function renderTournaments(){
+  const el=document.getElementById('tournamentsList');
+  if(!tournaments.length){el.innerHTML='<div class="card empty">Расписание пока не опубликовано.</div>';document.getElementById('nextTournament').innerHTML=el.innerHTML;return}
+  el.innerHTML=tournaments.map(t=>{
+    const a=appFor(t.id);
+    return '<div class="card"><div class="row"><div><b>'+t.title+'</b><div class="muted">'+fmtDate(t.starts_at)+'</div></div><div class="time">♠</div></div>'
+      +(t.format?'<span class="tag">'+t.format+'</span>':'')
+      +(t.reentry_text?'<span class="tag">'+t.reentry_text+'</span>':'')
+      +(a?'<div class="status '+a.status+'">'+statusLabel(a.status)+'</div>'+(a.status==='pending'||a.status==='approved'?'<button class="btn bad cancelBtn" data-id="'+a.id+'">Отменить заявку</button>':'')
+      :'<button class="btn applyBtn" data-id="'+t.id+'">Участвовать</button>')+'</div>';
+  }).join('');
+  el.querySelectorAll('.applyBtn').forEach(b=>b.addEventListener('click',()=>applyTournament(b.dataset.id).catch(showError)));
+  el.querySelectorAll('.cancelBtn').forEach(b=>b.addEventListener('click',()=>cancelApplication(b.dataset.id).catch(showError)));
+  const n=tournaments[0], a=appFor(n.id);
+  document.getElementById('nextTournament').innerHTML='<div class="card"><div class="muted">БЛИЖАЙШИЙ ТУРНИР</div><h2>'+n.title+'</h2><div class="time">'+fmtDate(n.starts_at)+'</div>'+(a?'<div class="status '+a.status+'">'+statusLabel(a.status)+'</div>':'<button class="btn" id="homeApply">Участвовать</button>')+'</div>';
+  const hb=document.getElementById('homeApply'); if(hb)hb.addEventListener('click',()=>applyTournament(n.id).catch(showError));
+}
+function renderApplications(){
+  const el=document.getElementById('myApps');
+  el.innerHTML=applications.length?applications.map(a=>'<div class="card"><div class="row"><b>'+a.title+'</b><span class="tag">'+statusLabel(a.status)+'</span></div><div class="muted" style="margin-top:7px">'+fmtDate(a.starts_at)+'</div></div>').join(''):'<div class="card empty">У вас пока нет заявок.</div>';
+}
+function renderRating(period){
+  document.querySelectorAll('.segment button').forEach(b=>b.classList.toggle('active',b.dataset.period===period));
+  const arr=ratings[period]||[];
+  document.getElementById('ratingList').innerHTML=arr.length?arr.map((p,i)=>'<div class="card rating-row '+(player&&p.player_id===player.id?'me':'')+'"><span class="gold">'+(i+1)+'</span><span>'+nameOf(p)+'</span><b>'+Number(p.points||0).toLocaleString('ru-RU')+'</b></div>').join(''):'<div class="card empty">Рейтинг пока пуст.</div>';
+}
+document.querySelectorAll('.segment button').forEach(b=>b.addEventListener('click',()=>renderRating(b.dataset.period)));
+function showError(e){alert(e?.message||String(e))}
+async function loadAdmin(){
+  if(player?.role!=='admin')return;
+  document.getElementById('adminTitle').style.display='block';
+  const rows=await rpc('miniapp_admin_applications',{p_telegram_id:tg.id})||[];
+  const area=document.getElementById('adminArea');
+  area.innerHTML=rows.length?rows.map(x=>'<div class="card"><div class="row"><div><b>'+x.player_name+'</b><div class="muted">'+x.tournament_title+'</div></div><span class="tag">'+statusLabel(x.status)+'</span></div>'+(x.status==='pending'?'<div class="admin-actions"><button class="btn approve" data-id="'+x.id+'">Подтвердить</button><button class="btn bad reject" data-id="'+x.id+'">Отклонить</button></div>':'')+'</div>').join(''):'<div class="card empty">Заявок пока нет.</div>';
+  area.querySelectorAll('.approve').forEach(b=>b.addEventListener('click',()=>review(b.dataset.id,'approved')));
+  area.querySelectorAll('.reject').forEach(b=>b.addEventListener('click',()=>review(b.dataset.id,'rejected')));
+}
+async function review(id,status){
+  await rpc('miniapp_admin_review',{p_telegram_id:tg.id,p_application_id:id,p_status:status});
+  await loadAdmin();
+}
+(async()=>{
+  try{
+    await initPlayer();
+    await Promise.all([loadApplications(),loadTournaments(),loadRatings()]);
+    await loadAdmin();
+  }catch(e){
+    document.getElementById('homeSub').innerHTML='<span class="error">'+(e?.message||String(e))+'</span>';
+    document.getElementById('profileCard').innerHTML='<div class="error">'+(e?.message||String(e))+'</div>';
+  }
+})();
+</script>
 </body>
 </html>
